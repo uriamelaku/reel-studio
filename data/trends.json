@@ -1,0 +1,75 @@
+{
+  "week": "2026-12-14",
+  "songs": [
+    {
+      "title": "hate that i made you love me",
+      "artist": "Ariana Grande",
+      "bpm": 95.9,
+      "genre": "pop",
+      "energy": "mid"
+    },
+    {
+      "title": "PINKY UP",
+      "artist": "KATSEYE",
+      "bpm": 152.0,
+      "genre": "pop",
+      "energy": "mid"
+    },
+    {
+      "title": "the cure",
+      "artist": "Olivia Rodrigo",
+      "bpm": 143.9,
+      "genre": "pop",
+      "energy": "mid"
+    },
+    {
+      "title": "Dai Dai",
+      "artist": "Shakira, Burna Boy",
+      "bpm": 92.2,
+      "genre": "afrobeat",
+      "energy": "mid"
+    },
+    {
+      "title": "Stop the Wedding!",
+      "artist": "Ashe",
+      "bpm": 131.6,
+      "genre": "pop",
+      "energy": "mid"
+    },
+    {
+      "title": "Sey Mami",
+      "artist": "Cinco Suave",
+      "bpm": 137.1,
+      "genre": "international",
+      "energy": "mid"
+    },
+    {
+      "title": "Time Back",
+      "artist": "Sinny, 7vvch",
+      "bpm": 98.5,
+      "genre": "international",
+      "energy": "mid"
+    },
+    {
+      "title": "V-Cut",
+      "artist": "Ghetto Baby Boom",
+      "bpm": 89.3,
+      "genre": "hiphop",
+      "energy": "mid"
+    },
+    {
+      "title": "Dancing On My Own",
+      "artist": "Robyn",
+      "bpm": 117.2,
+      "genre": "pop",
+      "energy": "mid"
+    },
+    {
+      "title": "Nocturne No. 2",
+      "artist": "Chopin",
+      "bpm": 87.3,
+      "genre": "calm",
+      "energy": "mid"
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "id": "before_after_beat",
+  "name_he": "לפני ← אחרי על הביט",
+  "description_he": "הצצה לתוצאה, 'לפני' בשחור-לבן, תהליך קצבי, וחשיפה על הדרופ",
+  "bpm_range": [
+    95,
+    125
+  ],
+  "default_bpm": 110,
+  "max_duration": 15,
+  "hook_beats": 4,
+  "steps": [
+    {
+      "role": "hook",
+      "labels": [
+        "reveal"
+      ],
+      "beats": 1,
+      "anchor": "hero",
+      "optional": true,
+      "fx": [
+        "punch"
+      ]
+    },
+    {
+      "role": "before",
+      "labels": [
+        "before"
+      ],
+      "beats": 2,
+      "bw": true,
+      "anchor": "start",
+      "fx": [
+        "push_in"
+      ]
+    },
+    {
+      "role": "process",
+      "labels": [
+        "application",
+        "closeup_eyes",
+        "closeup_lips",
+        "detail"
+      ],
+      "beats": 1,
+      "repeat": [
+        3,
+        6
+      ],
+      "speed": 1.5
+    },
+    {
+      "role": "reveal",
+      "labels": [
+        "reveal"
+      ],
+      "beats": 4,
+      "anchor": "hero",
+      "speed": 0.75,
+      "fx": [
+        "flash",
+        "punch"
+      ]
+    },
+    {
+      "role": "reaction",
+      "labels": [
+        "reaction",
+        "reveal"
+      ],
+      "beats": 3,
+      "optional": true,
+      "fx": [
+        "fade_out"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+# secrets
+.env
+
+# local environment and caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# user data: uploads, renders, analysis cache
+data/projects/
+data/cache/
+out/
+
+# downloaded at setup
+models/*.tflite
+
+# music files stay local (licensing); only the README is shared
+music/*
+!music/README.txt

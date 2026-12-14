@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbf6f1">
+<title>סטודיו רילס</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Bellefair&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:light-dark(#fbf6f1,#1b1416);--card:light-dark(#fff,#261c1e);--ink:light-dark(#2a1d1f,#f4ebe6);--soft:light-dark(#7f6560,#bfa8a1);--berry:light-dark(#7a2e3b,#e2a3ae);--on:light-dark(#fff,#1b1416);--blush:light-dark(#f3e7e0,#352729);--line:light-dark(#ead9cf,#3d2e30);--gold:light-dark(#b98d63,#d6b48e);--cta:light-dark(#2a1d1f,#f4ebe6);--cta-ink:light-dark(#fbf6f1,#1b1416);--ok:light-dark(#2f7a45,#8fe0a7);--r:4px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Assistant,Arial,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{font-family:Bellefair,"Times New Roman",serif;font-weight:400;line-height:1.1;margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--berry);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:var(--bg);color:var(--berry);padding:calc(14px + env(safe-area-inset-top)) 16px 12px;border-bottom:1px solid var(--line)}
+header .in{max-width:980px;margin:0 auto;display:flex;align-items:center;gap:12px}
+header h1{font-size:clamp(22px,5.5vw,26px);letter-spacing:.3px;flex:1;white-space:nowrap}
+header h1{cursor:pointer}
+header nav{display:flex;gap:6px;flex-wrap:wrap}
+header button{background:transparent;border:0;color:var(--soft);padding:6px 8px;cursor:pointer;font-size:15px;min-height:40px}
+header button:hover{color:var(--berry)}
+main{max-width:980px;margin:0 auto;padding:22px 16px 60px}
+.screen h2{font-size:clamp(32px,8vw,44px);color:var(--ink);margin-bottom:8px}
+.sub{color:var(--soft);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.btn{border:0;border-radius:var(--r);min-height:52px;padding:0 24px;cursor:pointer;font:400 19px/1 Bellefair,"Times New Roman",serif;letter-spacing:.3px;background:var(--cta);color:var(--cta-ink)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font:600 16px Assistant,Arial,sans-serif}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.row .btn{flex:1 1 180px}
+input[type=password]{width:100%;min-height:52px;border:1.5px solid var(--line);border-radius:var(--r);padding:0 14px;background:var(--card);font-size:16px}
+.err{color:var(--berry);font-weight:700;min-height:1.5em;margin:8px 0 0}
+</style>
+</head>
+<body>
+<header><div class="in"><h1 id="home">סטודיו רילס</h1><nav id="nav" hidden><button id="histBtn">הפרויקטים שלי</button><button id="trendBtn">שירים</button><button id="newBtn">חדש</button></nav></div></header>
+<main>
+
+<section class="screen" id="s-login" hidden>
+  <h2>שלום אביה</h2>
+  <p class="sub">הכניסה עם הסיסמה של הכלי.</p>
+  <form class="card" id="loginForm">
+    <input type="password" id="pw" placeholder="סיסמה" autocomplete="current-password" required>
+    <p class="err" id="loginErr"></p>
+    <button class="btn" style="width:100%">כניסה</button>
+  </form>
+</section>
+
+<style>
+.drop{display:grid;place-items:center;text-align:center;gap:10px;border:1.5px dashed var(--gold);border-radius:var(--r);padding:42px 16px;background:var(--card);cursor:pointer;transition:border-color .2s,background .2s}
+.drop.over{border-color:var(--berry);background:var(--blush)}
+.drop svg{width:64px;height:64px;color:var(--berry)}
+.drop b{font-family:Bellefair,serif;font-weight:400;font-size:26px}
+.files{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:14px}
+.thumb{position:relative;aspect-ratio:9/16;border-radius:var(--r);overflow:hidden;background:var(--blush)}
+.thumb img,.thumb video{width:100%;height:100%;object-fit:cover;display:block}
+.thumb span{position:absolute;bottom:4px;inset-inline-start:4px;background:#0009;color:#fff;font-size:12px;border-radius:6px;padding:0 6px}
+.thumb button{position:absolute;top:4px;inset-inline-end:4px;width:30px;height:30px;border-radius:50%;border:0;background:#000a;color:#fff;cursor:pointer;font-size:16px;line-height:1}
+.bar{height:10px;background:var(--blush);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;width:0;background:var(--berry);border-radius:99px;transition:width .3s}
+</style>
+<section class="screen" id="s-upload" hidden>
+  <h2>מה צילמת היום?</h2>
+  <p class="sub">בוחרים את כל הסרטונים והתמונות של הלקוחה, גם ארוכים וגם לא מסודרים. הכלי כבר ימצא את הרגעים הטובים.</p>
+  <label class="drop" id="drop">
+    <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="14" width="48" height="38" rx="8"/><path d="M32 42V24M24 31l8-8 8 8"/></svg>
+    <b>לבחור מהגלריה</b>
+    <span class="sub" style="margin:0">או לגרור לכאן קבצים</span>
+    <input type="file" id="fileIn" accept="video/*,image/*" multiple hidden>
+  </label>
+  <div class="files" id="files"></div>
+  <div id="upWrap" hidden><div class="bar"><i id="upBar"></i></div><p class="sub" id="upTxt" style="margin-top:6px"></p></div>
+  <p class="err" id="upErr"></p>
+  <div class="row"><button class="btn" id="upBtn" disabled>המשך</button></div>
+</section>
+
+<style>
+.styles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:10px}
+.style{position:relative;text-align:start;border:1px solid var(--line);background:var(--card);border-radius:var(--r);padding:14px 16px;padding-inline-end:44px;cursor:pointer;display:grid;grid-template-columns:64px minmax(0,1fr);column-gap:14px;row-gap:2px;align-items:center}
+.style::after{content:"";position:absolute;inset-inline-end:16px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;box-sizing:border-box;border:1.5px solid var(--line)}
+.style[aria-pressed=true]::after{border:0;background:var(--berry);box-shadow:inset 0 0 0 4px var(--card),0 0 0 1.5px var(--berry)}
+.style[aria-pressed=true]{border:1.5px solid var(--berry);box-shadow:0 6px 18px color-mix(in srgb,var(--berry) 10%,transparent)}
+.style h3{font:700 16px Assistant,Arial,sans-serif;grid-column:2}
+.style p{margin:0;color:var(--soft);font-size:14px;grid-column:2}
+.style .viz{display:flex;gap:3px;height:34px;align-items:flex-end;grid-row:1/3}
+.style .viz i{flex:1;background:var(--line)}
+.opts{display:grid;gap:0;margin-top:14px;border-top:1px solid var(--line)}
+.lens{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.len{text-align:center!important;border:1px solid var(--line);background:var(--card);border-radius:var(--r);padding:10px 12px;cursor:pointer;text-align:start;display:grid;gap:2px;min-height:44px}
+.len b{font-size:16px}.len small{color:var(--soft);font-size:13px}
+.len[aria-pressed=true]{background:var(--berry);border-color:var(--berry);color:var(--on)}
+.len[aria-pressed=true] small{color:inherit;opacity:.85}
+.tog{display:flex;align-items:center;gap:14px;background:transparent;border:0;border-bottom:1px solid var(--line);padding:12px 2px;cursor:pointer}
+.tog div{flex:1}.tog b{display:block}.tog small{color:var(--soft);font-size:14px}
+.sw{appearance:none;width:52px;height:30px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:inset-inline-start .2s}
+.sw:checked{background:var(--berry)}.sw:checked::after{inset-inline-start:25px}
+</style>
+<section class="screen" id="s-style" hidden>
+  <h2>איזה סרטון נכין?</h2>
+  <p class="sub" id="styleSub">הכלי יכין 3 גרסאות שונות זו מזו: קלאסית, קצבית ורכה.</p>
+  <div class="styles" id="styles"></div>
+  <h3 style="margin:20px 0 8px">אורך הסרטונים</h3>
+  <div class="lens" id="lens" role="radiogroup" aria-label="אורך הסרטונים">
+    <button type="button" class="len" data-len="mix" aria-pressed="true"><b>שילוב</b><small>מכל אורך</small></button>
+    <button type="button" class="len" data-len="short" aria-pressed="false"><b>קצר</b><small>8 שנ׳</small></button>
+    <button type="button" class="len" data-len="medium" aria-pressed="false"><b>בינוני</b><small>15 שנ׳</small></button>
+    <button type="button" class="len" data-len="long" aria-pressed="false"><b>ארוך</b><small>30 שנ׳</small></button>
+  </div>
+  <div class="opts">
+    <label class="tog"><div><b>מצב פרטיות</b><small>רק תקריבים של עיניים ושפתיים, בלי פנים מזוהות</small></div><input type="checkbox" class="sw" id="optPrivacy"></label>
+    <label class="tog"><div><b>משפט פתיחה על המסך</b><small>טקסט קצר שתופס בשניות הראשונות</small></div><input type="checkbox" class="sw" id="optHook" checked></label>
+  </div>
+  <p class="err" id="genErr"></p>
+  <div class="row"><button class="btn" id="genBtn">ליצור סרטונים</button></div>
+</section>
+
+<style>
+.progress{text-align:center;padding:30px 0}
+.ring{width:140px;height:140px;margin:0 auto 18px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:400 34px Bellefair,serif;color:var(--berry)}
+.steps{display:grid;gap:8px;max-width:360px;margin:20px auto 0;text-align:start}
+.steps li{list-style:none;padding:10px 14px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);color:var(--soft)}
+.steps li.on{color:var(--ink);border-color:var(--berry);font-weight:700}
+.steps li.done{color:var(--ok)}
+</style>
+<section class="screen" id="s-progress" hidden>
+  <div class="progress">
+    <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--blush)" stroke-width="12"/><circle id="ringArc" cx="60" cy="60" r="52" fill="none" stroke="var(--berry)" stroke-width="12" stroke-linecap="round" stroke-dasharray="327" stroke-dashoffset="327" style="transition:stroke-dashoffset .5s"/></svg><b id="pct">0%</b></div>
+    <h2>עובדים על זה</h2>
+    <p class="sub">בדרך כלל זה לוקח דקה-שתיים. אפשר לסגור את המסך ולחזור, העבודה ממשיכה.</p>
+    <ol class="steps" id="steps"></ol>
+    <p class="err" id="progErr"></p>
+    <div class="row" id="progBack" hidden><button class="btn ghost" id="retryBtn">חזרה לבחירת סגנון</button></div>
+  </div>
+</section>
+
+<style>
+.variants{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.variant{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;position:relative}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:4px;background:#000}
+.slides video{flex:0 0 100%;scroll-snap-align:center;width:100%;aspect-ratio:9/16;background:#000;display:block}
+.slidenav{display:flex;justify-content:center;gap:6px;padding:8px 0 0}
+.slidenav button{border:0;border-radius:var(--r);background:var(--blush);padding:4px 12px;cursor:pointer;font-size:14px;min-height:32px}
+.variant .body{padding:14px;display:grid;gap:10px;flex:1}
+.variant h3{font-size:19px}
+.meta{color:var(--soft);font-size:14px}
+.songs{margin:0;padding:0;display:grid;gap:6px}
+.songs li{list-style:none;background:var(--blush);border-radius:var(--r);padding:6px 10px;font-size:15px}
+.songs small{color:var(--soft)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.acts .btn{min-height:46px;font-size:16px;text-decoration:none;display:grid;place-items:center;padding:0 10px}
+.acts .wide{grid-column:1/-1}
+.busy{position:absolute;inset:0;background:color-mix(in srgb,var(--card) 82%,transparent);display:grid;place-items:center;font-weight:700;color:var(--berry);font-size:18px;z-index:2}
+.editor{border-top:1px solid var(--line);padding:14px;display:grid;gap:14px;background:color-mix(in srgb,var(--blush) 35%,var(--card))}
+.editor h4,.music h4{margin:0 0 6px;font:400 19px Bellefair,serif}
+.music{display:grid;gap:6px}
+.tag{font-size:11px;font-weight:700;color:var(--gold);margin-inline-end:6px}.tag.free{color:var(--ok)}
+.chip small{color:var(--soft)}
+.chip[aria-pressed=true] small{color:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:var(--r);padding:8px 12px;cursor:pointer;font-size:15px;min-height:40px;text-align:start}
+.chip[aria-pressed=true]{background:var(--berry);border-color:var(--berry);color:var(--on)}
+.own{display:flex;gap:6px;margin-top:6px}
+.own input{flex:1;min-height:42px;border:1.5px solid var(--line);border-radius:var(--r);padding:0 10px;background:var(--card);font-size:16px}
+.cuts{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.cuts button{flex:0 0 56px;aspect-ratio:9/16;border:2px solid transparent;border-radius:8px;padding:0;overflow:hidden;cursor:pointer;background:var(--blush);position:relative}
+.cuts button img{width:100%;height:100%;object-fit:cover;display:block}
+.cuts button[aria-pressed=true]{border-color:var(--berry)}
+.cuts button span{position:absolute;bottom:0;inset-inline:0;background:#0008;color:#fff;font-size:10px;line-height:1.4}
+.extra{margin-top:20px;display:grid;gap:12px}
+.copyrow{display:flex;gap:10px;align-items:flex-start}
+.copyrow p{flex:1;margin:0;white-space:pre-wrap}
+.copy{flex:none;border:1.5px solid var(--berry);color:var(--berry);background:transparent;border-radius:var(--r);padding:6px 12px;cursor:pointer;min-height:40px;font-weight:700}
+.tip{background:var(--blush);border-radius:var(--r);padding:14px 16px;font-size:15px}
+.toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));inset-inline:16px;max-width:520px;margin:0 auto;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:var(--r);z-index:9;font-weight:600}
+</style>
+<section class="screen" id="s-results" hidden>
+  <h2>הסרטונים מוכנים</h2>
+  <p class="sub">בוחרים גרסה, מתקנים אם צריך, מורידים ומעלים.</p>
+  <div class="variants" id="variants"></div>
+  <div class="extra">
+    <div class="tip"><b>איך מוסיפים את השיר:</b> בטיקטוק או באינסטגרם לוחצים על "צלילים", מחפשים אחד מהשירים שמופיעים מתחת לגרסה ומזיזים את תחילת השיר עד שהחיתוכים נופלים על הביט. הסרטון יוצא בלי מוזיקה בכוונה, בגלל זכויות יוצרים.</div>
+    <div class="card" id="capCard" hidden><h3 style="margin-bottom:8px">תיאור לפוסט</h3><div class="copyrow"><p id="caption"></p><button class="copy" data-copy="caption">העתקה</button></div></div>
+    <div class="card" id="tagCard" hidden><h3 style="margin-bottom:8px">האשטגים</h3><div class="copyrow"><p id="tags"></p><button class="copy" data-copy="tags">העתקה</button></div></div>
+    <p class="err" id="warn"></p>
+  </div>
+  <div class="row"><button class="btn ghost" id="againBtn">סגנון אחר על אותו חומר</button><button class="btn" id="newBtn2">פרויקט חדש</button></div>
+</section>
+
+<style>
+.hist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px}
+.hist button{border:1px solid var(--line);background:var(--card);border-radius:var(--r);overflow:hidden;padding:0;cursor:pointer;text-align:start;display:flex;flex-direction:column}
+.hist .pic{aspect-ratio:9/16;background:var(--blush);display:grid;place-items:center;color:var(--soft);font-size:14px}
+.hist img{width:100%;height:100%;object-fit:cover;display:block}
+.hist .cap{padding:8px 10px;display:grid;gap:2px}
+.hist .cap b{font-size:15px}.hist .cap small{color:var(--soft);font-size:13px}
+.empty{text-align:center;color:var(--soft);padding:40px 0}
+</style>
+<section class="screen" id="s-history" hidden>
+  <h2>הפרויקטים שלי</h2>
+  <p class="sub" id="histSub">פרויקטים נשמרים כמה ימים ואז נמחקים אוטומטית. המקור נשאר אצלך בגלריה.</p>
+  <div class="hist" id="hist"></div>
+</section>
+
+<style>
+.tlist{margin:0;padding:0;display:grid;gap:6px}
+.tlist li{list-style:none;display:flex;gap:10px;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px}
+.tlist small{color:var(--soft)}
+textarea{width:100%;min-height:170px;border:1.5px solid var(--line);border-radius:var(--r);padding:12px;background:var(--card);font:15px/1.5 Assistant,Arial,sans-serif;resize:vertical}
+</style>
+<section class="screen" id="s-trends" hidden>
+  <h2>שירים טרנדיים</h2>
+  <p class="sub">הכלי חותך לפי הקצב (BPM) של השירים האלה וממליץ עליהם מתחת לכל גרסה. כדאי לעדכן פעם בשבוע.</p>
+  <div class="card">
+    <h3 style="margin-bottom:6px">רשימה חדשה</h3>
+    <p class="sub" style="margin:0 0 8px">שיר בכל שורה: <bdi>שם - אמן - BPM - סגנון</bdi>. סגנונות: pop, hiphop, afrobeat, calm, international.</p>
+    <textarea id="trendText" dir="auto" placeholder="Song name - Artist - 120 - pop"></textarea>
+    <p class="err" id="trendErr"></p>
+    <button class="btn" id="trendSave" style="width:100%">שמירה</button>
+  </div>
+  <h3 style="margin:20px 0 8px" id="trendWeek">הרשימה הנוכחית</h3>
+  <ul class="tlist" id="trendList"></ul>
+</section>
+
+</main>
+<div class="toast" id="toast" hidden></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+let lib=null,selMusic={},previews={},lenChoice=store.get("rs-len")||"mix",pid=store.get("rs-pid"),styles=[],styleId=store.get("rs-style")||"before_after_beat",picked=[],timer=null,result=null,openEditor=null,selCut={};
+
+const STEPS=[["preparing","מכינה את החומר"],["analyzing","מנתחת את הסרטונים"],["planning","בונה את העריכה"],["rendering","מרנדרת את הגרסאות"]];
+const VIZ={highlight:[6,4,4,4,4,4,9],before_after_beat:[3,8,4,4,4,4,9,6],fast_process:[3,2,2,2,2,2,2,2,2,9],reveal_drama:[5,5,3,3,10,4,6],stories:[6,6,0,3,3,3,3,0,9,6]};
+const ROLE={hook:"פתיחה",before:"לפני",process:"תהליך",tease:"הצצה",reveal:"תוצאה",details:"פרטים",reaction:"תגובה"};
+
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.hidden=s.id!==id);$("nav").hidden=id==="s-login";window.scrollTo({top:0})}
+function toast(msg){const t=$("toast");t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,4500)}
+
+async function api(path,opt={}){
+  const r=await fetch(path,{credentials:"same-origin",...opt,headers:{...(opt.body&&!(opt.body instanceof FormData)?{"Content-Type":"application/json"}:{}),...(opt.headers||{})}});
+  if(r.status===401){show("s-login");throw new Error("auth")}
+  let data=null;try{data=await r.json()}catch(e){}
+  if(!r.ok)throw new Error((data&&data.detail)||("שגיאה "+r.status));
+  return data;
+}
+
+// ---------- login ----------
+$("loginForm").onsubmit=async e=>{
+  e.preventDefault();$("loginErr").textContent="";
+  try{await api("/api/login",{method:"POST",body:JSON.stringify({password:$("pw").value})});$("pw").value="";start()}
+  catch(err){if(err.message!=="auth")$("loginErr").textContent="הסיסמה לא נכונה"}
+};
+
+// ---------- upload ----------
+const fmt=b=>b>1e9?(b/1e9).toFixed(1)+"GB":b>1e6?(b/1e6).toFixed(0)+"MB":Math.max(1,Math.round(b/1e3))+"KB";
+function renderFiles(){
+  $("files").innerHTML=picked.map((f,i)=>{
+    const u=URL.createObjectURL(f);
+    const media=f.type.startsWith("video")?'<video src="'+u+'#t=0.5" muted playsinline preload="metadata"></video>':'<img src="'+u+'" alt="">';
+    return '<div class="thumb">'+media+'<span>'+fmt(f.size)+'</span><button type="button" data-rm="'+i+'" aria-label="הסרה">×</button></div>';
+  }).join("");
+  $("upBtn").disabled=!picked.length;
+  $("upBtn").textContent=picked.length?"המשך עם "+picked.length+" קבצים":"המשך";
+}
+function addFiles(list){picked=picked.concat([...list].filter(f=>/^(video|image)\//.test(f.type)||/\.(mov|mp4|heic|jpe?g|png)$/i.test(f.name)));renderFiles()}
+$("fileIn").onchange=e=>{addFiles(e.target.files);e.target.value=""};
+$("files").onclick=e=>{const b=e.target.closest("[data-rm]");if(b){picked.splice(+b.dataset.rm,1);renderFiles()}};
+const drop=$("drop");
+["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("over")}));
+["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("over")}));
+drop.addEventListener("drop",e=>addFiles(e.dataTransfer.files));
+
+$("upBtn").onclick=()=>{
+  const fd=new FormData();picked.forEach(f=>fd.append("files",f,f.name));
+  const x=new XMLHttpRequest();x.open("POST","/api/projects");
+  $("upWrap").hidden=false;$("upErr").textContent="";$("upBtn").disabled=true;
+  x.upload.onprogress=e=>{if(e.lengthComputable){const p=Math.round(e.loaded/e.total*100);$("upBar").style.width=p+"%";$("upTxt").textContent="מעלה… "+p+"% ("+fmt(e.loaded)+" מתוך "+fmt(e.total)+")"}};
+  x.onload=()=>{
+    $("upWrap").hidden=true;$("upBtn").disabled=false;
+    if(x.status===401)return show("s-login");
+    let d={};try{d=JSON.parse(x.responseText)}catch(e){}
+    if(x.status!==200){$("upErr").textContent=d.detail||"ההעלאה נכשלה";return}
+    setProject(d.id);picked=[];renderFiles();openStyle();
+  };
+  x.onerror=()=>{$("upWrap").hidden=true;$("upBtn").disabled=false;$("upErr").textContent="אין חיבור לשרת"};
+  x.send(fd);
+};
+
+// ---------- style ----------
+async function loadStyles(){if(!styles.length)styles=await api("/api/styles");return styles}
+async function openStyle(){
+  await loadStyles();
+  if(!styles.some(s=>s.id===styleId))styleId=styles[0].id;
+  $("styles").innerHTML=styles.map(s=>{const v=VIZ[s.id]||[4,6,5,7,9],mx=Math.max(...v);
+    return '<button type="button" class="style" data-id="'+esc(s.id)+'" aria-pressed="'+(s.id===styleId)+'"><div class="viz">'+v.map(h=>'<i style="height:'+h*10+'%;'+(h===mx?'background:var(--berry)':h===0?'background:transparent':'')+'"></i>').join("")+'</div><h3>'+esc(s.name)+'</h3><p>'+esc(s.description)+'</p></button>'}).join("");
+  $("genErr").textContent="";show("s-style");
+}
+function paintLens(){document.querySelectorAll(".len").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.len===lenChoice)))}
+$("lens").onclick=e=>{const b=e.target.closest(".len");if(!b)return;lenChoice=b.dataset.len;store.set("rs-len",lenChoice);paintLens()};
+paintLens();
+$("styles").onclick=e=>{const b=e.target.closest(".style");if(!b)return;styleId=b.dataset.id;store.set("rs-style",styleId);document.querySelectorAll(".style").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))};
+$("genBtn").onclick=async()=>{
+  $("genErr").textContent="";$("genBtn").disabled=true;
+  try{await api("/api/projects/"+pid+"/generate",{method:"POST",body:JSON.stringify({style_id:styleId,privacy:$("optPrivacy").checked,hook:$("optHook").checked,variants:3,length:lenChoice})});watch()}
+  catch(err){if(err.message!=="auth")$("genErr").textContent=err.message}
+  finally{$("genBtn").disabled=false}
+};
+
+// ---------- progress ----------
+function paintProgress(st){
+  const p=Math.round((st.progress||0)*100);
+  $("pct").textContent=p+"%";$("ringArc").style.strokeDashoffset=327*(1-p/100);
+  const cur=STEPS.findIndex(([k])=>(st.step||"").startsWith(k));
+  $("steps").innerHTML=STEPS.map(([k,t],i)=>{
+    let label=t;if(k==="rendering"&&i===cur){const m=(st.step||"").match(/(\d+)\/(\d+)/);if(m)label="מרנדרת גרסה "+m[1]+" מתוך "+m[2]}
+    return '<li class="'+(i<cur?"done":i===cur?"on":"")+'">'+(i<cur?"✓ ":"")+esc(label)+'</li>'}).join("");
+}
+function watch(){
+  clearTimeout(timer);show("s-progress");$("progErr").textContent="";$("progBack").hidden=true;paintProgress({progress:0,step:""});
+  const tick=async()=>{
+    try{
+      const st=await api("/api/projects/"+pid);
+      if(st.state==="done"&&st.result)return results(st.result);
+      if(st.state==="error"){$("progErr").textContent="משהו השתבש: "+(st.error||"");$("progBack").hidden=false;return}
+      paintProgress(st);
+    }catch(err){if(err.message==="auth")return;$("progErr").textContent="מנסה להתחבר שוב…"}
+    timer=setTimeout(tick,2000);
+  };
+  tick();
+}
+$("retryBtn").onclick=openStyle;
+
+// ---------- results + light editing ----------
+function variantHTML(v,busy){
+  const vids=v.urls.map(u=>'<video src="'+esc(u)+'#t=0.1" controls playsinline preload="metadata"></video>').join("");
+  const multi=v.urls.length>1;
+  const dl=v.urls.map((u,i)=>'<a class="btn'+(multi?'':' wide')+'" href="'+esc(u)+'" download="reel_'+v.index+(multi?'_'+(i+1):'')+'.mp4">'+(multi?'הורדת סטורי '+(i+1):(selMusic[v.index]&&selMusic[v.index].kind!=="none"?'הורדה בלי מוזיקה':'הורדת הסרטון'))+'</a>').join("");
+  return '<article class="variant" data-v="'+v.index+'">'+(busy?'<div class="busy">מעדכנת את הגרסה…</div>':'')+
+    '<div class="slides">'+vids+'</div>'+(multi?'<div class="slidenav">'+v.urls.map((_,i)=>'<button type="button" data-slide="'+i+'">סטורי '+(i+1)+'</button>').join("")+'</div>':'')+
+    '<div class="body"><h3>'+(multi?'סטוריז':'גרסה '+v.index+(v.edl.name&&!multi?' · '+esc(v.edl.name):''))+'</h3><div class="meta">'+v.duration.toFixed(1)+' שניות · '+Math.round(v.edl.bpm)+' BPM</div>'+
+    (v.edl.hook_text?'<div><b>"'+esc(v.edl.hook_text)+'"</b></div>':'')+
+    musicHTML(v)+
+    '<div class="acts">'+dl+(selMusic[v.index]&&selMusic[v.index].kind==="lib"?'<button type="button" class="btn wide" data-mixdl="'+v.index+'">הורדה עם המוזיקה</button>':'')+(v.cover_url?'<a class="btn ghost" href="'+esc(v.cover_url)+'" download="cover_'+v.index+'.jpg">תמונת שער</a>':'')+
+    '<button type="button" class="btn ghost" data-edit="'+v.index+'">'+(openEditor===v.index?'סגירת עריכה':'עריכה')+'</button></div></div>'+
+    (openEditor===v.index?editorHTML(v):'')+'</article>';
+}
+function musicHTML(v){
+  const sel=selMusic[v.index]||{kind:"none"};
+  const isSel=(k,id)=>sel.kind===k&&sel.id===id;
+  const trend=v.songs.map((s,i)=>'<button type="button" class="chip" data-mus="trend" data-i="'+i+'" aria-pressed="'+isSel("trend",i)+'"><span class="tag">טרנדי</span><bdi>'+esc(s.title)+'</bdi> <small><bdi>'+esc(s.artist)+'</bdi></small></button>').join("");
+  const mine=(lib||[]).map(t=>'<button type="button" class="chip" data-mus="lib" data-id="'+esc(t.id)+'" aria-pressed="'+isSel("lib",t.id)+'"><span class="tag free">חופשי</span><bdi>'+esc(t.title)+'</bdi></button>').join("");
+  const note=sel.kind==="trend"?'<p class="meta">שיר טרנדי: מתנגן כאן רק לשמיעה. בהורדה הסרטון יוצא בלי מוזיקה, ואת השיר מוסיפים בטיקטוק או באינסטגרם. כדי להוריד עם מוזיקה, בוחרים שיר מהספרייה החופשית.</p>'
+    :sel.kind==="lib"?'<p class="meta">שיר חופשי לשימוש: אפשר להוריד את הסרטון איתו.</p>'
+    :(lib&&!lib.length?'<p class="meta">לספרייה החופשית מוסיפים שירים לתיקייה music שבתיקיית הכלי.</p>':'');
+  return '<div class="music"><h4>מוזיקה</h4><div class="chips"><button type="button" class="chip" data-mus="none" aria-pressed="'+(sel.kind==="none")+'">בלי מוזיקה</button>'+trend+mine+'</div>'+
+    (sel.err?'<p class="err">'+esc(sel.err)+'</p>':note)+'<audio preload="auto"></audio></div>';
+}
+async function pickMusic(n,btn){
+  const v=result.variants.find(x=>x.index===n),kind=btn.dataset.mus;
+  if(kind==="none"){selMusic[n]={kind:"none"};return results(result)}
+  if(kind==="lib"){selMusic[n]={kind,id:btn.dataset.id,src:"/api/music/library/"+encodeURIComponent(btn.dataset.id)};results(result);return playMusic(n)}
+  const i=+btn.dataset.i,s=v.songs[i],key=s.title+"|"+s.artist;
+  selMusic[n]={kind,id:i};results(result);
+  try{
+    if(!(key in previews))previews[key]=(await api("/api/music/preview?title="+encodeURIComponent(s.title)+"&artist="+encodeURIComponent(s.artist))).url;
+    selMusic[n].src=previews[key];
+  }catch(e){if(e.message==="auth")return;previews[key]=null;selMusic[n].err="לא נמצאה תצוגה מקדימה לשיר הזה"}
+  results(result);playMusic(n);
+}
+function playMusic(n){
+  const card=document.querySelector('.variant[data-v="'+n+'"]');const vid=card&&card.querySelector("video");if(!vid)return;
+  vid.currentTime=0;vid.play().catch(()=>{});
+}
+function wireMusic(){
+  document.querySelectorAll(".variant").forEach(card=>{
+    const n=+card.dataset.v,sel=selMusic[n],aud=card.querySelector("audio"),vids=card.querySelectorAll("video");
+    if(!aud)return;
+    if(sel&&sel.src){aud.src=sel.src}else{aud.removeAttribute("src")}
+    const sync=v=>{if(!aud.src||!isFinite(aud.duration||1))return;aud.currentTime=v.currentTime%(aud.duration||30)};
+    vids.forEach(v=>{
+      v.muted=!!(sel&&sel.src);
+      v.onplay=()=>{if(!aud.getAttribute("src"))return;sync(v);aud.play().catch(()=>{})};
+      v.onpause=()=>aud.pause();v.onended=()=>aud.pause();v.onseeked=()=>sync(v);
+    });
+  });
+}
+async function mixDownload(n){
+  const sel=selMusic[n];if(!sel||sel.kind!=="lib")return;
+  try{
+    toast("מכינה גרסה עם מוזיקה…");
+    const r=await api("/api/projects/"+pid+"/variants/"+n+"/music",{method:"POST",body:JSON.stringify({track_id:sel.id})});
+    r.urls.forEach((u,i)=>{const a=document.createElement("a");a.href=u;a.download="reel_"+n+(r.urls.length>1?"_"+(i+1):"")+"_music.mp4";document.body.appendChild(a);a.click();a.remove()});
+    toast("ההורדה התחילה");
+  }catch(e){if(e.message!=="auth")toast(e.message)}
+}
+function editorHTML(v){
+  const hooks=result.hooks||[],cur=v.edl.hook_text||"";
+  const anyBW=v.edl.cuts.some(c=>c.bw),sel=selCut[v.index];
+  return '<div class="editor">'+
+    (hooks.length?'<div><h4>משפט על המסך</h4><div class="chips">'+hooks.map(h=>'<button type="button" class="chip" data-hook="'+esc(h)+'" aria-pressed="'+(h===cur)+'">'+esc(h)+'</button>').join("")+'<button type="button" class="chip" data-hook="" aria-pressed="'+(!cur)+'">בלי טקסט</button></div>':'<div><h4>משפט על המסך</h4>')+
+    '<div class="own"><input id="own'+v.index+'" placeholder="או לכתוב משפט משלך" maxlength="60" value="'+(hooks.includes(cur)?'':esc(cur))+'"><button type="button" class="chip" data-own="'+v.index+'">שימוש</button></div></div>'+
+    '<div><h4>מראה ואורך</h4><div class="chips"><button type="button" class="chip" data-bw="0" aria-pressed="'+!anyBW+'">הכל בצבע</button><button type="button" class="chip" data-bw="1" aria-pressed="'+anyBW+'">עם רגעי שחור-לבן</button><button type="button" class="chip" data-len="shorter">קצר יותר</button><button type="button" class="chip" data-len="longer">ארוך יותר</button></div></div>'+
+    '<div><h4>להחליף קטע</h4><div class="meta" style="margin-bottom:6px">בוחרים קטע שלא אהבת, והכלי ישים במקומו את החלופה הכי טובה.</div><div class="cuts">'+
+    v.thumb_urls.map((t,i)=>'<button type="button" data-cut="'+i+'" aria-pressed="'+(sel===i)+'"><img src="'+esc(t)+'" alt="" loading="lazy"><span>'+esc(ROLE[v.edl.cuts[i].role]||v.edl.cuts[i].role)+'</span></button>').join("")+
+    '</div>'+(sel!=null?'<div class="row" style="margin-top:8px"><button type="button" class="btn" data-swap="'+sel+'">להחליף את הקטע</button></div>':'')+'</div></div>';
+}
+function results(r,editing){
+  result=r;
+  $("variants").innerHTML=r.variants.map(v=>variantHTML(v,editing===v.index)).join("");
+  wireMusic();
+  if(lib===null){lib=[];api("/api/music/library").then(l=>{lib=l;if(l.length)results(result)}).catch(()=>{})}
+  $("caption").textContent=r.caption||"";$("capCard").hidden=!r.caption;
+  $("tags").innerHTML=(r.hashtags||[]).map(t=>"<bdi>#"+esc(t)+"</bdi>").join(" ");$("tagCard").hidden=!(r.hashtags||[]).length;
+  const n=r.variants.length,story=n&&r.variants[0].urls.length>1;
+  const notes=[...(r.warnings||[])];
+  if(!story&&n&&n<3)notes.push("יצאו "+n+" גרסאות, כי לא היה מספיק חומר שונה לגרסה נוספת.");
+  $("warn").textContent=notes.join(" · ");
+  if($("s-results").hidden)show("s-results");
+}
+async function doEdit(n,ops){
+  try{
+    await api("/api/projects/"+pid+"/variants/"+n+"/edit",{method:"POST",body:JSON.stringify(ops)});
+    selCut[n]=null;results(result,n);
+    const poll=async()=>{
+      const st=await api("/api/projects/"+pid);
+      if(st.state==="editing"){timer=setTimeout(poll,1500);return}
+      results(st.result,null);
+      if(st.error)toast(st.error);else toast("הגרסה עודכנה");
+    };
+    poll();
+  }catch(err){if(err.message!=="auth")toast(err.message)}
+}
+$("variants").addEventListener("click",e=>{
+  const card=e.target.closest(".variant");if(!card)return;const n=+card.dataset.v;
+  const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.mus)return pickMusic(n,t);
+  if(t.dataset.mixdl)return mixDownload(n);
+  if(t.dataset.edit){openEditor=openEditor===n?null:n;return results(result)}
+  if(t.dataset.slide){const v=card.querySelectorAll(".slides video")[+t.dataset.slide];v.scrollIntoView({behavior:"smooth",block:"nearest",inline:"center"});return}
+  if("hook" in t.dataset)return doEdit(n,{hook_text:t.dataset.hook});
+  if(t.dataset.own){const val=$("own"+n).value.trim();if(val)doEdit(n,{hook_text:val});return}
+  if(t.dataset.bw)return doEdit(n,{bw:t.dataset.bw==="1"});
+  if(t.dataset.len)return doEdit(n,{length:t.dataset.len});
+  if(t.dataset.cut){const i=+t.dataset.cut;selCut[n]=selCut[n]===i?null:i;return results(result)}
+  if(t.dataset.swap)return doEdit(n,{swap:+t.dataset.swap});
+});
+document.addEventListener("click",async e=>{
+  const b=e.target.closest(".copy");if(!b)return;
+  try{await navigator.clipboard.writeText($(b.dataset.copy).textContent);b.textContent="הועתק"}catch(err){b.textContent="לא הצליח"}
+  setTimeout(()=>b.textContent="העתקה",1800);
+});
+$("againBtn").onclick=openStyle;
+
+// ---------- history ----------
+async function openHistory(){
+  clearTimeout(timer);
+  const [items]=await Promise.all([api("/api/projects"),loadStyles()]);
+  const sname=id=>(styles.find(s=>s.id===id)||{}).name||"עוד לא נערך";
+  const when=t=>new Date(t*1000).toLocaleString("he-IL",{day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"});
+  $("hist").innerHTML=items.length?items.map(p=>'<button type="button" data-p="'+esc(p.id)+'"><div class="pic">'+(p.cover_url?'<img src="'+esc(p.cover_url)+'" alt="" loading="lazy">':esc(p.files+" קבצים"))+'</div><div class="cap"><b>'+esc(sname(p.style_id))+'</b><small>'+esc(when(p.created))+(p.state==="error"?" · נכשל":p.state==="running"||p.state==="queued"?" · בעבודה":"")+'</small></div></button>').join(""):'<p class="empty">עוד אין פרויקטים.</p>';
+  show("s-history");
+}
+$("hist").onclick=e=>{const b=e.target.closest("[data-p]");if(b){setProject(b.dataset.p);resume()}};
+
+// ---------- trends ----------
+async function openTrends(){
+  const t=await api("/api/trends");
+  $("trendWeek").textContent="הרשימה הנוכחית"+(t.week&&t.week!=="sample"?" (עודכנה "+t.week+")":" (רשימת דוגמה)");
+  $("trendList").innerHTML=t.songs.map(s=>'<li><span><bdi>'+esc(s.title)+'</bdi> <small>· <bdi>'+esc(s.artist)+'</bdi></small></span><small>'+Math.round(s.bpm)+' BPM · '+esc(s.genre)+'</small></li>').join("");
+  $("trendErr").textContent="";show("s-trends");
+}
+$("trendSave").onclick=async()=>{
+  $("trendErr").textContent="";
+  try{const r=await api("/api/trends",{method:"PUT",body:JSON.stringify({text:$("trendText").value})});
+    $("trendText").value=r.bad_lines.join("\n");
+    toast("נשמרו "+r.saved+" שירים"+(r.bad_lines.length?". שורות שלא הובנו נשארו בתיבה":""));openTrends()}
+  catch(err){if(err.message!=="auth")$("trendErr").textContent="לא נמצאו שורות תקינות. הפורמט: שם - אמן - BPM - סגנון"}
+};
+
+// ---------- navigation ----------
+function setProject(id){pid=id;store.set("rs-pid",id);openEditor=null;selCut={}}
+const fresh=()=>{clearTimeout(timer);setProject(null);show("s-upload")};
+$("newBtn").onclick=fresh;$("newBtn2").onclick=fresh;
+$("histBtn").onclick=()=>openHistory().catch(()=>{});
+$("trendBtn").onclick=()=>openTrends().catch(()=>{});
+$("home").onclick=()=>resume();
+
+async function resume(){
+  if(!pid)return show("s-upload");
+  try{
+    const st=await api("/api/projects/"+pid);
+    if(st.state==="editing"&&st.result){results(st.result,st.editing);return doEditPoll()}
+    if(st.result&&st.state!=="running"&&st.state!=="queued")return results(st.result);
+    if(st.state==="running"||st.state==="queued")return watch();
+    return openStyle();
+  }catch(e){if(e.message!=="auth")fresh()}
+}
+function doEditPoll(){const poll=async()=>{const st=await api("/api/projects/"+pid);if(st.state==="editing"){timer=setTimeout(poll,1500);return}results(st.result,null)};poll()}
+async function start(){
+  try{await api("/api/me")}catch(e){return}
+  resume();
+}
+start();
+}
+</script>
+</body>
+</html>

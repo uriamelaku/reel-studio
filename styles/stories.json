@@ -1,0 +1,68 @@
+{
+  "id": "stories",
+  "name_he": "סטוריז",
+  "description_he": "3 סטוריז נפרדים מאותו חומר: לפני, תהליך, ותוצאה",
+  "format": "story",
+  "bpm_range": [
+    90,
+    110
+  ],
+  "default_bpm": 100,
+  "max_duration": 40,
+  "hook_beats": 6,
+  "steps": [
+    {
+      "role": "before",
+      "labels": [
+        "before"
+      ],
+      "beats": 6,
+      "anchor": "start",
+      "fx": [
+        "push_in"
+      ],
+      "slide": 0
+    },
+    {
+      "role": "process",
+      "labels": [
+        "application",
+        "closeup_eyes",
+        "closeup_lips",
+        "detail"
+      ],
+      "beats": 2,
+      "repeat": [
+        3,
+        8
+      ],
+      "speed": 2.0,
+      "slide": 1
+    },
+    {
+      "role": "reveal",
+      "labels": [
+        "reveal"
+      ],
+      "beats": 8,
+      "anchor": "hero",
+      "speed": 0.8,
+      "fx": [
+        "push_in"
+      ],
+      "slide": 2
+    },
+    {
+      "role": "reaction",
+      "labels": [
+        "reaction"
+      ],
+      "beats": 4,
+      "optional": true,
+      "fx": [
+        "fade_out"
+      ],
+      "slide": 2
+    }
+  ]
+}

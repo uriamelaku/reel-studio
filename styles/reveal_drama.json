@@ -1,0 +1,79 @@
+{
+  "id": "reveal_drama",
+  "name_he": "חשיפה דרמטית",
+  "description_he": "בנייה איטית בשחור-לבן ופיצוץ צבע על הדרופ. מתאים לשירים עם 'build-up'",
+  "bpm_range": [
+    85,
+    105
+  ],
+  "default_bpm": 95,
+  "max_duration": 14,
+  "hook_beats": 8,
+  "steps": [
+    {
+      "role": "before",
+      "labels": [
+        "before"
+      ],
+      "beats": 4,
+      "bw": true,
+      "anchor": "start",
+      "fx": [
+        "push_in"
+      ]
+    },
+    {
+      "role": "tease",
+      "labels": [
+        "closeup_eyes",
+        "closeup_lips",
+        "detail"
+      ],
+      "beats": 2,
+      "repeat": [
+        2,
+        3
+      ],
+      "bw": true,
+      "speed": 0.8
+    },
+    {
+      "role": "reveal",
+      "labels": [
+        "reveal"
+      ],
+      "beats": 6,
+      "anchor": "hero",
+      "speed": 0.7,
+      "fx": [
+        "flash",
+        "punch"
+      ]
+    },
+    {
+      "role": "details",
+      "labels": [
+        "closeup_eyes",
+        "closeup_lips"
+      ],
+      "beats": 2,
+      "repeat": [
+        1,
+        2
+      ],
+      "optional": true
+    },
+    {
+      "role": "reaction",
+      "labels": [
+        "reaction",
+        "reveal"
+      ],
+      "beats": 4,
+      "optional": true,
+      "fx": [
+        "fade_out"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "highlight",
+  "name_he": "רגע האמת",
+  "description_he": "לסרטונים מהאירוע עצמו, בלי 'לפני': רגעים חזקים על הביט, האטה עדינה וסיום על חיוך",
+  "bpm_range": [88, 112],
+  "default_bpm": 100,
+  "max_duration": 15,
+  "hook_beats": 4,
+  "steps": [
+    {"role": "hook", "labels": ["reveal"], "beats": 2, "anchor": "hero", "fx": ["punch"]},
+    {"role": "moments", "labels": ["reveal", "detail", "closeup_eyes", "closeup_lips"], "beats": 2, "repeat": [3, 6], "speed": 0.8, "fx": ["push_in"]},
+    {"role": "finale", "labels": ["reaction", "reveal"], "beats": 4, "anchor": "hero", "speed": 0.8, "fx": ["flash", "fade_out"]}
+  ]
+}

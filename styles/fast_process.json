@@ -1,0 +1,64 @@
+{
+  "id": "fast_process",
+  "name_he": "תהליך מהיר",
+  "description_he": "כל התהליך בהאצה, חיתוך על כל ביט, ונחיתה רכה על התוצאה",
+  "bpm_range": [
+    118,
+    140
+  ],
+  "default_bpm": 128,
+  "max_duration": 15,
+  "hook_beats": 4,
+  "steps": [
+    {
+      "role": "before",
+      "labels": [
+        "before"
+      ],
+      "beats": 2,
+      "anchor": "start",
+      "fx": [
+        "push_in"
+      ]
+    },
+    {
+      "role": "process",
+      "labels": [
+        "application",
+        "closeup_eyes",
+        "closeup_lips",
+        "detail"
+      ],
+      "beats": 1,
+      "repeat": [
+        6,
+        12
+      ],
+      "speed": 3.0
+    },
+    {
+      "role": "reveal",
+      "labels": [
+        "reveal"
+      ],
+      "beats": 6,
+      "anchor": "hero",
+      "speed": 0.8,
+      "fx": [
+        "flash",
+        "punch"
+      ]
+    },
+    {
+      "role": "reaction",
+      "labels": [
+        "reaction"
+      ],
+      "beats": 4,
+      "optional": true,
+      "fx": [
+        "fade_out"
+      ]
+    }
+  ]
+}
