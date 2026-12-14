@@ -37,4 +37,4 @@ $null = Start-Job {
     }
     Start-Process "http://localhost:8000"
 }
-.\.venv\Scripts\python.exe -m uvicorn app.api:app --host 0.0.0.0 --port 8000
+.\.venv\Scripts\python.exe -m uvicorn app.api:app --host 0.0.0.0 --port 8000 --proxy-headers

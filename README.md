@@ -45,7 +45,12 @@ Design rules
 powershell -ExecutionPolicy Bypass -File .\setup.ps1   # once: Python 3.12, FFmpeg, packages, tests, Gemini check
 .\start.ps1                                             # the app in your browser (phone: same Wi-Fi)
 .\run.ps1 C:\path\to\footage                            # command-line alternative
+.\share.ps1                                             # a public https link for a phone (free Cloudflare quick tunnel)
 ```
+
+`share.ps1` runs the app on this computer and gives a temporary `trycloudflare.com` link: no account, no cost,
+the link changes on every run and works while the window is open. Uploads go in 24 MB chunks, so the tunnel's
+100 MB-per-request cap doesn't matter. The app is password-protected (`APP_PASSWORD`).
 
 ## Run locally
 

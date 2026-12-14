@@ -50,3 +50,24 @@ def test_api_flow(footage, tmp_path, monkeypatch):
 
         assert c.get(f"/api/projects/{pid}/files/../../.env", headers=h).status_code == 404
         assert c.get("/api/projects/../../etc", headers=h).status_code == 404
+
+
+def test_chunked_upload_resumes(footage, tmp_path, monkeypatch):
+    object.__setattr__(settings, "app_password", "test-pass")
+    object.__setattr__(settings, "data_dir", tmp_path / "projects")
+    from app.api import app
+    h = {"Authorization": "Bearer test-pass"}
+    data = (footage / "IMG_0001.mp4").read_bytes()
+    with TestClient(app) as c:
+        pid = c.post("/api/projects/new", headers=h).json()["id"]
+        assert c.post(f"/api/projects/{pid}/generate", json={}, headers=h).status_code == 409  # not finished
+        half = len(data) // 2
+        url = f"/api/projects/{pid}/upload?index=0&name=%D7%9C%D7%A7%D7%95%D7%97%D7%94.mp4"
+        assert c.put(url + "&offset=0", content=data[:half], headers=h).json()["stored"] == half
+        r = c.put(url + "&offset=0", content=data[:half], headers=h)  # a retried chunk is refused...
+        assert r.status_code == 409 and r.json()["detail"]["resume_at"] == half  # ...with where to resume
+        assert c.put(url + f"&offset={half}", content=data[half:], headers=h).json()["stored"] == len(data)
+        assert c.put(f"/api/projects/{pid}/upload?index=1&name=x.exe&offset=0", content=b"x", headers=h).status_code == 400
+        assert c.post(f"/api/projects/{pid}/finish", headers=h).json()["files"] == 1
+        stored = settings.data_dir / pid / "input" / "000.mp4"
+        assert stored.read_bytes() == data

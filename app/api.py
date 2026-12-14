@@ -206,6 +206,52 @@ async def create_project(files: list[UploadFile] = File(...)):
     return {"id": pid, "files": saved}
 
 
+# ---------- chunked upload: each request stays small (tunnels and proxies cap a request at ~100 MB) ----------
+
+CHUNK_MAX = 32 << 20
+
+
+@app.post("/api/projects/new", dependencies=auth)
+def new_project():
+    pid = uuid.uuid4().hex
+    d = settings.data_dir / pid
+    (d / "input").mkdir(parents=True)
+    write_status(d, state="uploading", files=0, created=time.time())
+    return {"id": pid}
+
+
+@app.put("/api/projects/{pid}/upload", dependencies=auth)
+async def upload_chunk(pid: str, request: Request, index: int, name: str, offset: int = 0):
+    """Append one chunk of file number `index`. `offset` must equal the bytes already stored, so a
+    retried or out-of-order chunk can never corrupt a file; on mismatch the reply says where to resume."""
+    d = project_dir(pid)
+    ext = Path(name).suffix.lower()
+    if ext not in VIDEO_EXT | PHOTO_EXT or not 0 <= index < MAX_FILES:
+        raise HTTPException(400, "unsupported file")
+    dest = d / "input" / f"{index:03d}{ext}"
+    have = dest.stat().st_size if dest.exists() else 0
+    if offset != have:
+        raise HTTPException(409, detail={"resume_at": have})
+    size = 0
+    with open(dest, "ab") as out:
+        async for chunk in request.stream():
+            size += len(chunk)
+            if size > CHUNK_MAX or have + size > MAX_FILE_MB << 20:
+                raise HTTPException(413, f"file too large (max {MAX_FILE_MB} MB)")
+            out.write(chunk)
+    return {"stored": have + size}
+
+
+@app.post("/api/projects/{pid}/finish", dependencies=auth)
+def finish_upload(pid: str):
+    d = project_dir(pid)
+    files = [f for f in (d / "input").iterdir() if f.stat().st_size > 0]
+    if not files:
+        raise HTTPException(400, "no supported videos or photos")
+    write_status(d, state="uploaded", files=len(files))
+    return {"id": pid, "files": len(files)}
+
+
 class GenerateReq(BaseModel):
     style_id: str = "before_after_beat"
     privacy: bool = False
@@ -239,6 +285,8 @@ def start_generate(pid: str, req: GenerateReq):
         raise HTTPException(400, "unknown style")
     if _busy(d):
         raise HTTPException(409, "עוד עובדת על השינוי הקודם, רגע…")
+    if read_status(d).get("state") == "uploading":
+        raise HTTPException(409, "ההעלאה עוד לא הסתיימה")
     write_status(d, state="queued", progress=0.0, step="", error=None)
     jobs.submit(_generate_job, d, req)
     return {"ok": True}

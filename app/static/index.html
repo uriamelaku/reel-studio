@@ -280,21 +280,37 @@ const drop=$("drop");
 ["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("over")}));
 drop.addEventListener("drop",e=>addFiles(e.dataTransfer.files));
 
-$("upBtn").onclick=()=>{
-  const fd=new FormData();picked.forEach(f=>fd.append("files",f,f.name));
-  const x=new XMLHttpRequest();x.open("POST","/api/projects");
+$("upBtn").onclick=()=>uploadAll().catch(e=>{$("upWrap").hidden=true;$("upBtn").disabled=false;if(e.message!=="auth")$("upErr").textContent=e.message||"ההעלאה נכשלה"});
+const CHUNK=24<<20;  // small requests: works through tunnels/proxies that cap uploads at ~100 MB
+async function putChunk(id,i,name,offset,blob){
+  for(let attempt=0;attempt<4;attempt++){
+    try{
+      const r=await fetch("/api/projects/"+id+"/upload?index="+i+"&name="+encodeURIComponent(name)+"&offset="+offset,{method:"PUT",credentials:"same-origin",headers:{"Content-Type":"application/octet-stream"},body:blob});
+      if(r.status===401){show("s-login");throw new Error("auth")}
+      if(r.ok)return (await r.json()).stored;
+      if(r.status===409){const d=await r.json();return d.detail.resume_at}   // server already has more: resume there
+      if(r.status<500)throw new Error((await r.json().catch(()=>({}))).detail||"ההעלאה נכשלה");
+    }catch(e){if(e.message==="auth"||attempt===3)throw e}
+    await new Promise(r=>setTimeout(r,1500*(attempt+1)));
+  }
+}
+async function uploadAll(){
   $("upWrap").hidden=false;$("upErr").textContent="";$("upBtn").disabled=true;
-  x.upload.onprogress=e=>{if(e.lengthComputable){const p=Math.round(e.loaded/e.total*100);$("upBar").style.width=p+"%";$("upTxt").textContent="מעלה… "+p+"% ("+fmt(e.loaded)+" מתוך "+fmt(e.total)+")"}};
-  x.onload=()=>{
-    $("upWrap").hidden=true;$("upBtn").disabled=false;
-    if(x.status===401)return show("s-login");
-    let d={};try{d=JSON.parse(x.responseText)}catch(e){}
-    if(x.status!==200){$("upErr").textContent=d.detail||"ההעלאה נכשלה";return}
-    setProject(d.id);picked=[];renderFiles();openStyle();
-  };
-  x.onerror=()=>{$("upWrap").hidden=true;$("upBtn").disabled=false;$("upErr").textContent="אין חיבור לשרת"};
-  x.send(fd);
-};
+  const total=picked.reduce((a,f)=>a+f.size,0);let done=0;
+  const {id}=await api("/api/projects/new",{method:"POST"});
+  for(let i=0;i<picked.length;i++){
+    const f=picked[i];let off=0;
+    while(off<f.size){
+      const next=await putChunk(id,i,f.name,off,f.slice(off,Math.min(off+CHUNK,f.size)));
+      done+=next-off;off=next;
+      const p=Math.round(done/total*100);$("upBar").style.width=p+"%";
+      $("upTxt").textContent="מעלה קובץ "+(i+1)+" מתוך "+picked.length+"… "+p+"% ("+fmt(done)+" מתוך "+fmt(total)+")";
+    }
+  }
+  await api("/api/projects/"+id+"/finish",{method:"POST"});
+  $("upWrap").hidden=true;$("upBtn").disabled=false;
+  setProject(id);picked=[];renderFiles();openStyle();
+}
 
 // ---------- style ----------
 async function loadStyles(){if(!styles.length)styles=await api("/api/styles");return styles}
