@@ -54,6 +54,7 @@ def test_background_faces_get_blurred(prep):
                                   samples=[Sample(t=t / 2, sharpness=100, brightness=120, faces=[main, small])
                                            for t in range(60)])
     edl = plan(load_styles()["before_after_beat"], prep)
+    assert not any(c.role == "compare" for c in edl.cuts)  # no split view when someone needs blurring
     for c in edl.cuts:
         assert len(c.blur) == 1 and c.blur[0].x < 0.05  # only the small background face, padded
 
@@ -122,3 +123,13 @@ def test_mix_gives_three_different_lengths(prep):
     short, medium, long_ = sorted(e.duration for e in edls)
     assert short <= 9 and long_ > medium > short
     assert len({e.name for e in edls}) == 3
+
+
+def test_one_long_clip_gets_varied_framing_and_a_split(prep):
+    edl = plan(load_styles()["before_after_beat"], prep)
+    assert any(c.role == "compare" and c.split is not None for c in edl.cuts)
+    zooms = [c.zoom for c in edl.cuts if c.split is None]
+    assert len(set(zooms)) > 1  # back-to-back cuts of one clip are framed differently
+    from collections import Counter
+    uses = Counter((c.media_id, c.src_start) for c in edl.cuts if c.role != "compare")
+    assert max(uses.values()) == 1

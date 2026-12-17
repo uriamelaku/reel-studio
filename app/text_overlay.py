@@ -44,7 +44,7 @@ def _wrap(draw: ImageDraw.ImageDraw, text: str, font, max_w: int, kw: dict) -> l
 
 
 def render_text_png(text: str, out: Path, w: int | None = None, h: int | None = None,
-                    size: int = 76, y_frac: float = 0.2) -> Path:
+                    size: int = 76, y_frac: float = 0.14) -> Path:
     w, h = w or settings.out_w, h or settings.out_h
     font = _font(size)
     kw = {"direction": "rtl", "language": "he"} if RTL_OK else {}
@@ -65,4 +65,22 @@ def render_text_png(text: str, out: Path, w: int | None = None, h: int | None = 
         td.text((x, y), shown, font=font, fill=(255, 255, 255, 255), **kw)
     shadow = shadow.filter(ImageFilter.GaussianBlur(7))
     Image.alpha_composite(shadow, img).save(out)
+    return out
+
+
+def render_split_labels(out: Path, w: int | None = None, h: int | None = None, size: int = 58) -> Path:
+    """'לפני' over the left half and 'אחרי' over the right half, near the bottom, for split-screen cuts."""
+    w, h = w or settings.out_w, h or settings.out_h
+    font = _font(size)
+    kw = {"direction": "rtl", "language": "he"} if RTL_OK else {}
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    shadow = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    td, sd = ImageDraw.Draw(img), ImageDraw.Draw(shadow)
+    for text, cx in (("לפני", w * 0.25), ("אחרי", w * 0.75)):
+        shown = text if RTL_OK else get_display(text)
+        lw = td.textlength(shown, font=font, **kw)
+        x, y = cx - lw / 2, h * 0.8
+        sd.text((x + 3, y + 4), shown, font=font, fill=(0, 0, 0, 210), **kw)
+        td.text((x, y), shown, font=font, fill=(255, 255, 255, 255), **kw)
+    Image.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(7)), img).save(out)
     return out

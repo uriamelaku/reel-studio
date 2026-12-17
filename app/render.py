@@ -18,7 +18,7 @@ from .config import settings
 from .effects import filters_for
 from .models import EDL, Cut, MediaInfo
 from .signals import run
-from .text_overlay import render_text_png
+from .text_overlay import render_split_labels, render_text_png
 
 
 @dataclass
@@ -51,8 +51,10 @@ def _cut_graph(cut: Cut, W: int, H: int, fps: int) -> str:
     pre, label = _blur_chain(cut)
     cx, cy = cut.crop_center
     f = []
+    if cut.split is not None:
+        return _split_graph(cut, W, H, fps)
     if cut.kind == "video":
-        f += [f"setpts=(PTS-STARTPTS)/{cut.speed:.4f}", _cover_crop(cx, cy, W, H)]
+        f += [f"setpts=(PTS-STARTPTS)/{cut.speed:.4f}", _cover_crop(cx, cy, W, H, cut.zoom)]
     else:  # photo: gentle pan so a still feels alive
         d, ar = max(cut.out_dur, 0.1), W / H
         f += [f"scale=w='if(gt(a,{ar:.5f}),-2,{round(W * 1.12)})':h='if(gt(a,{ar:.5f}),{round(H * 1.12)},-2)'",
@@ -65,12 +67,38 @@ def _cut_graph(cut: Cut, W: int, H: int, fps: int) -> str:
     return f"{pre};{main}" if pre else main
 
 
-def render_cut(cut: Cut, info: MediaInfo, out: Path) -> Path:
+def _split_graph(cut: Cut, W: int, H: int, fps: int) -> str:
+    """Before (left, black and white) | after (right), each cropped around the face, labels on top."""
+    hw = W // 2
+    sides = []
+    for i, (kind, dur, (cx, cy), bw) in enumerate([(cut.kind, cut.src_dur, cut.crop_center, True),
+                                                    (cut.split.kind, cut.split.src_dur, cut.split.crop_center, False)]):
+        speed = dur / cut.out_dur if kind == "video" and cut.out_dur else 1.0
+        chain = ([f"setpts=(PTS-STARTPTS)/{speed:.4f}"] if kind == "video" else []) + [_cover_crop(cx, cy, hw, H)]
+        if bw:
+            chain.append("hue=s=0")
+        chain += [f"fps={fps},setsar=1,format=yuv420p", "tpad=stop_mode=clone:stop_duration=2"]
+        sides.append(f"[{i}:v]" + ",".join(chain) + f"[s{i}]")
+    tail = [f"drawbox=x={hw - 3}:y=0:w=6:h={H}:color=white@0.9:t=fill"]
+    tail += filters_for(cut, W, H)
+    return ";".join(sides) + f";[s0][s1]hstack=inputs=2,{','.join(tail)}[st];[st][2:v]overlay=0:0[v]"
+
+
+def _input(kind: str, path: str, start: float, dur: float, out_dur: float) -> list[str]:
+    if kind == "photo":
+        return ["-loop", "1", "-t", f"{out_dur + 0.5:.3f}", "-i", path]
+    return ["-ss", f"{start:.3f}", "-t", f"{dur:.3f}", "-i", path]
+
+
+def render_cut(cut: Cut, info: MediaInfo, out: Path, media: Optional[dict[str, MediaInfo]] = None) -> Path:
     W, H, fps = settings.out_w, settings.out_h, settings.out_fps
-    if cut.kind == "photo":
-        inp = ["-loop", "1", "-t", f"{cut.out_dur + 0.5:.3f}", "-i", info.path]
-    else:
-        inp = ["-ss", f"{cut.src_start:.3f}", "-t", f"{cut.src_dur:.3f}", "-i", info.path]
+    inp = _input(cut.kind, info.path, cut.src_start, cut.src_dur, cut.out_dur)
+    if cut.split is not None:
+        other = (media or {})[cut.split.media_id]
+        labels = out.with_suffix(".labels.png")
+        render_split_labels(labels, W, H)
+        inp += _input(cut.split.kind, other.path, cut.split.src_start, cut.split.src_dur, cut.out_dur)
+        inp += ["-loop", "1", "-t", f"{cut.out_dur + 0.5:.3f}", "-i", str(labels)]
     run(["ffmpeg", "-y", "-v", "error", *inp, "-filter_complex", _cut_graph(cut, W, H, fps), "-map", "[v]",
          "-an", "-t", f"{cut.out_dur:.3f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "19",
          "-r", str(fps), str(out)])
@@ -132,7 +160,7 @@ def render(edl: EDL, media: dict[str, MediaInfo], out_dir: Path, name: str, work
     (out_dir / "thumbs").mkdir(parents=True, exist_ok=True)
     parts = [work / f"cut_{i:02d}.mp4" for i in range(len(edl.cuts))]
     with ThreadPoolExecutor(max_workers=2) as ex:
-        list(ex.map(lambda p: render_cut(p[0], media[p[0].media_id], p[1]), zip(edl.cuts, parts)))
+        list(ex.map(lambda p: render_cut(p[0], media[p[0].media_id], p[1], media), zip(edl.cuts, parts)))
 
     hook_png = render_text_png(edl.hook_text, work / "hook.png") if edl.hook_text else None
     files, start = [], 0

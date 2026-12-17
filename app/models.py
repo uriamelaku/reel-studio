@@ -119,6 +119,15 @@ class ClipAnalysis(BaseModel):
 
 # ---------- edit plan ----------
 
+class SplitSide(BaseModel):
+    """The right half of a before/after split-screen cut (the left half is the cut's own source)."""
+    media_id: str
+    kind: str
+    src_start: float
+    src_dur: float
+    crop_center: tuple[float, float] = (0.5, 0.5)
+
+
 class Cut(BaseModel):
     role: str
     media_id: str
@@ -131,6 +140,8 @@ class Cut(BaseModel):
     fx: list[str] = Field(default_factory=list)       # names from app/effects.py
     blur: list[FaceBox] = Field(default_factory=list)  # face regions to blur (normalized, source frame)
     slide: int = 0                                     # story format: which slide this cut belongs to
+    zoom: float = 1.0                                  # >1 = punch-in on the face ("second camera" angle)
+    split: Optional[SplitSide] = None                  # before | after side by side
 
     @property
     def speed(self) -> float:

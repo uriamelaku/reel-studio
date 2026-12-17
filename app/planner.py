@@ -17,9 +17,11 @@ from pydantic import BaseModel, Field
 
 from .config import settings
 from .faces import blur_regions
-from .models import EDL, Cut, Label, Prepared, Segment
+from .models import EDL, Cut, Label, Prepared, Segment, SplitSide
 
 CLOSEUPS = {Label.closeup_eyes, Label.closeup_lips, Label.detail}
+MAX_CUTS_PER_SEGMENT = 2          # per variant
+ZOOM_STEPS = [1.0, 1.45, 1.9]     # framings cycled across back-to-back cuts of the same clip
 
 # When the footage has nothing for a step (e.g. a wedding-day clip with no "before"), try these labels next.
 # A step that still finds nothing is skipped with a warning; only a missing reveal stops the plan.
@@ -56,6 +58,7 @@ class Style(BaseModel):
     default_bpm: float
     max_duration: float = 15
     hook_beats: float = 4
+    compare: bool = False       # insert a before | after split-screen right before the reveal
     steps: list[Step]
 
     def step(self, role: str) -> Optional[Step]:
@@ -131,6 +134,7 @@ class Planner:
         self.heroes = {a.media_id: a.hero_time for a in prep.analyses}
         self.used: dict[str, list[tuple[float, float]]] = {}
         self.warnings: list[str] = []
+        self.seg_uses: dict[tuple[str, float], int] = {}  # how many cuts each segment gave this variant
 
         pool = [s for a in prep.analyses for s in a.segments if s.label != Label.other and s.quality >= 3]
         if privacy:  # faces get blurred where the detector runs; elsewhere identifiable shots are dropped
@@ -171,6 +175,8 @@ class Planner:
         for s in sorted((s for s in self.pool if s.label in step.labels), key=lambda s: self.score(s) - fresh(s),
                         reverse=True):
             info = self.prep.media[s.media_id]
+            if self.seg_uses.get((s.media_id, s.start), 0) >= MAX_CUTS_PER_SEGMENT:
+                continue  # same shot again and again reads as "not edited": use other footage or fewer cuts
             if info.kind == "photo":
                 a, need = 0.0, info.duration
                 if not self._free(s.media_id, a, need):
@@ -197,6 +203,7 @@ class Planner:
                       fx=list(dict.fromkeys(step.fx + ([self.recipe.fx] if self.recipe.fx else []))), slide=step.slide,
                       blur=self._blur(s, a, a + need))
             self.mark(cut)
+            self.seg_uses[(s.media_id, s.start)] = self.seg_uses.get((s.media_id, s.start), 0) + 1
             return cut
         return None
 
@@ -231,6 +238,7 @@ class Planner:
         cuts = [c for i in range(len(self.style.steps)) for c in by_step[i]]
         if not cuts:
             raise PlanError("לא נמצא חומר שמתאים לסגנון הזה")
+        cuts = self._compare(cuts)
         while sum(c.out_dur for c in cuts) > self.max_dur + 1e-6:
             i = self._droppable(cuts)
             if i is None:
@@ -242,11 +250,45 @@ class Planner:
             if grown is None or sum(c.out_dur for c in grown) > self.max_dur + 1e-6:
                 break
             cuts = grown
+        cuts = self._angles(cuts)
         total = sum(c.out_dur for c in cuts)
         if self.max_dur > self.style.max_duration and total < self.max_dur * 0.75:
             self.warnings.append(f"אין מספיק חומר לסרטון של {self.max_dur:.0f} שניות, אז הארוך יצא {total:.0f} שניות")
         return EDL(style_id=self.style.id, format=self.style.format, variant=self.variant, bpm=round(self.bpm, 1),
                    cuts=cuts, hook_dur=self.style.hook_beats * self.beat, name=self.recipe.name)
+
+    def _compare(self, cuts: list[Cut]) -> list[Cut]:
+        """Before | after side by side for two beats, right before the reveal: the classic scroll-stopper."""
+        if not self.style.compare or self.privacy:
+            return cuts
+        before = next((c for c in cuts if c.role == "before"), None)
+        ri = next((i for i, c in enumerate(cuts) if c.role == "reveal"), None)
+        if before is None or ri is None or before.blur or cuts[ri].blur:
+            return cuts  # the split view does not blur faces, so it is skipped when someone must stay hidden
+        rev = cuts[ri]
+        dur = round(2 * self.beat, 3)
+        left_dur = min(before.src_dur, dur) if before.kind == "video" else dur
+        right_dur = min(rev.src_dur, dur) if rev.kind == "video" else dur
+        split = Cut(role="compare", media_id=before.media_id, kind=before.kind, src_start=before.src_start,
+                    src_dur=left_dur, out_dur=dur, bw=True, crop_center=before.crop_center, fx=["punch"],
+                    split=SplitSide(media_id=rev.media_id, kind=rev.kind, src_start=rev.src_start,
+                                    src_dur=right_dur, crop_center=rev.crop_center))
+        return cuts[:ri] + [split] + cuts[ri:]
+
+    @staticmethod
+    def _angles(cuts: list[Cut]) -> list[Cut]:
+        """Back-to-back cuts from the same clip get different framings (wide, closer, close-up on the face),
+        the way an editor fakes a second camera. Without it one long clip reads as one long shot."""
+        out, run = [], 0
+        for i, c in enumerate(cuts):
+            same = i > 0 and cuts[i - 1].media_id == c.media_id and c.split is None
+            run = run + 1 if same else 0
+            if c.split is None and c.kind == "video":
+                zoom = ZOOM_STEPS[run % len(ZOOM_STEPS)]
+                cx, cy = c.crop_center
+                c = c.model_copy(update={"zoom": zoom, "crop_center": (cx, max(0.2, cy - 0.04 * (zoom - 1) * 2))})
+            out.append(c)
+        return out
 
     def _fill(self, step: Step) -> list[Cut]:
         n = step.repeat[1] * (self.repeat_scale if step.repeat[1] > 1 else 1)

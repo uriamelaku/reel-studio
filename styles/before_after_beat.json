@@ -74,5 +74,6 @@
         "fade_out"
       ]
     }
-  ]
+  ],
+  "compare": true
 }
